@@ -1,0 +1,509 @@
+!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>CampusSphere | Vibrant Social Hub</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  
+  </style>
+</head>
+<body>
+<div class="creative-bg"></div>
+
+<!-- LOGIN PAGE (visible initially) -->
+<div id="loginPage" class="login-container">
+  <div class="login-grid">
+    <div class="glass-card login-card">
+      <i class="fas fa-user-shield"></i>
+      <h3>📢 Website Owner</h3>
+      <input type="text" id="adminUser" placeholder="Username">
+      <input type="password" id="adminPass" placeholder="Password">
+      <button class="btn-primary" id="adminLoginBtn" style="width:100%">Login</button>
+    </div>
+    <div class="glass-card login-card">
+      <i class="fas fa-users"></i>
+      <h3>🎭 Club Member</h3>
+      <select id="clubSelect"></select>
+      <input type="password" id="clubPass" placeholder="Club Password">
+      <button class="btn-primary" id="clubLoginBtn" style="width:100%">Login</button>
+    </div>
+    <div class="glass-card login-card">
+      <i class="fas fa-graduation-cap"></i>
+      <h3>🎓 Student</h3>
+      <input type="text" id="studentName" placeholder="Your Name">
+      <input type="password" id="studentPass" placeholder="Any password">
+      <button class="btn-primary" id="studentLoginBtn" style="width:100%">Enter Campus</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN PANEL -->
+<div id="adminPanel" class="hidden">
+  <div class="navbar"><div class="logo">Admin Console</div><button id="adminLogout" class="btn-outline">Logout</button></div>
+  <div style="max-width:1000px; margin:2rem auto; padding:0 1rem;">
+    <div class="glass-card" style="margin-bottom:2rem; padding:1.2rem;">
+      <div style="display:flex; justify-content:space-between;"><h3>📰 Daily News</h3><button id="addNewsBtn" class="btn-primary"><i class="fas fa-plus"></i> Add News</button></div>
+      <div id="newsListAdmin" style="margin-top:1rem;"></div>
+    </div>
+    <div class="glass-card" style="padding:1.2rem;">
+      <div style="display:flex;justify-content:space-between;"><h3>🏛️ Manage Clubs</h3><button id="addClubBtn" class="btn-primary"><i class="fas fa-plus"></i> New Club</button></div>
+      <div id="clubListAdmin" style="margin-top:1rem;"></div>
+    </div>
+  </div>
+  <div id="newsModal" class="modal hidden"><div class="modal-content"><h3 id="newsModalTitle">Add News</h3><input type="text" id="newsText"><div style="display:flex; gap:1rem; margin-top:1rem;"><button id="saveNewsBtn" class="btn-primary">Save</button><button id="closeNewsBtn" class="btn-outline">Cancel</button></div></div></div>
+  <div id="clubModal" class="modal hidden"><div class="modal-content"><h3 id="modalTitle">Add Club</h3><input type="text" id="clubName" placeholder="Club Name"><input type="password" id="clubPassword" placeholder="Password"><input type="text" id="memberName" placeholder="Representative"><input type="text" id="contactNum" placeholder="Contact"><textarea id="clubDesc" rows="2" placeholder="Description"></textarea><div style="display:flex; gap:1rem; margin-top:1rem;"><button id="saveClubBtn" class="btn-primary">Save</button><button id="closeModalBtn" class="btn-outline">Cancel</button></div></div></div>
+</div>
+
+<!-- CLUB PANEL -->
+<div id="clubPanel" class="hidden">
+  <div class="navbar"><div class="logo">Club Hub</div><div style="display:flex; gap:1rem;"><span id="clubNameHeader"></span><div id="clubProfileIcon" style="cursor:pointer;"><i class="fas fa-user-circle fa-2x"></i></div><button id="clubLogoutBtn" class="btn-outline">Logout</button></div></div>
+  <div class="feed-container"><div id="clubFeedArea"></div></div>/div>
+
+<!-- CLUB OWNER DASHBOARD -->
+<div id="clubOwnerDashboard" class="hidden">
+  <div class="navbar"><div class="logo">Club Dashboard</div><button id="backToFeedFromOwner" class="btn-outline">← Back</button></div>
+  <div style="max-width:800px; margin:2rem auto; padding:1rem;">
+    <div class="glass-card" style="padding:1.5rem;">
+      <h3><i class="fas fa-plus-circle"></i> Create New Post</h3>
+      <input type="text" id="postTitle" placeholder="Title *">
+      <textarea id="postDesc" rows="3" placeholder="Description *"></textarea>
+      <select id="postCategory"><option value="club">Club Activity</option><option value="event">Event</option><option value="branch">Branch Update</option><option value="news">Campus News</option></select>
+      <input type="text" id="regLink" placeholder="Registration Link (optional)">
+      <div><label>Media:</label><div class="image-upload-area" id="mediaUploadArea"><i class="fas fa-cloud-upload-alt"></i> Click to upload</div><input type="file" id="mediaUpload" accept="image/,video/" style="display:none"><div><label>Or URL:</label><input type="text" id="mediaUrl" placeholder="https://..."></div><div id="mediaPreview" class="image-preview"></div></div>
+      <button id="publishPostBtn" class="btn-primary" style="margin-top:1rem;">Publish</button>
+    </div>
+    <h3>📌 Your Posts</h3><div id="ownPostsList"></div>
+  </div>
+</div>
+
+<!-- STUDENT PANEL -->
+<div id="studentPanel" class="hidden">
+   <div class="navbar"><div class="logo">CampusSphere</div><div style="display:flex; gap:1rem;"><i class="fas fa-moon" id="darkModeIcon" style="cursor:pointer;"></i><i class="fas fa-sign-out-alt" id="studentLogoutBtn" style="cursor:pointer;"></i></div></div>
+  <div id="newsTicker" class="news-ticker"><i class="fas fa-newspaper"></i> Loading news...</div>
+  <div class="bottom-nav">
+    <button class="nav-tab active" data-tab="home"><i class="fas fa-home"></i></button>
+    <button class="nav-tab" data-tab="search"><i class="fas fa-search"></i></button>
+    <button class="nav-tab" data-tab="reels"><i class="fas fa-clapperboard"></i></button>
+    <button class="nav-tab" data-tab="profile"><i class="fas fa-user"></i></button>
+  </div>
+  <div id="homeTab" class="tab-content active">
+    <div class="filter-scroll"><div class="filter-chips" id="homeFilterChips"></div></div>
+    <div class="feed-container"><div class="scroll-feed" id="studentFeedScroll"><div id="studentFeedArea"></div></div></div>
+  </div>
+  <div id="searchTab" class="tab-content">
+    <div style="padding:1rem;"><input type="text" id="searchInput" placeholder="🔍 Search posts..."></div>
+    <div class="filter-scroll"><div class="filter-chips" id="searchFilterChips"></div></div>
+    <div id="searchFeedArea" style="padding:0 1rem;"></div>
+     </div>
+  <div id="reelsTab" class="tab-content"><div id="reelsGrid" style="display:grid; grid-template-columns:repeat(3,1fr); gap:2px; padding:0.5rem;"></div></div>
+  <div id="profileTab" class="tab-content">
+    <div class="glass-card" style="margin:1rem; padding:1rem; text-align:center;"><div><strong id="profileName"></strong></div><div>Saved: <span id="savedCount">0</span></div></div>
+    <div id="savedPostsGrid" style="display:grid; grid-template-columns:repeat(3,1fr); gap:4px; padding:0.5rem;"></div>
+  </div>
+</div>
+
+<!-- Club Profile Modal -->
+<div id="clubProfileModal" class="modal hidden"><div class="modal-content"><div id="clubProfileContent"></div><button id="closeClubProfileBtn" class="btn-outline" style="margin-top:1rem;">Close</button></div></div>
+<!-- Comment Modal (initially hidden) -->
+<div id="commentModal" class="modal hidden"><div class="modal-content"><h3>💬 Comments</h3><div id="commentList" style="max-height:300px; overflow-y:auto; margin:1rem 0; background:rgba(0,0,0,0.3); border-radius:1rem; padding:0.5rem;"></div><textarea id="newComment" rows="2" placeholder="Write a comment..."></textarea><div style="display:flex; gap:1rem; margin-top:1rem;"><button id="submitCommentBtn" class="btn-primary">Post</button><button id="closeCommentBtn" class="btn-outline">Cancel</button></div></div></div>
+
+script>
+  (function()){
+    // ----------------------------- DATA LAYER -----------------------------
+    let clubsData = [], postsData = [], dailyNews = [];
+
+    function loadData() {
+      const c = localStorage.getItem("campus_clubs_final13");
+      if (c) clubsData = JSON.parse(c);
+      else clubsData = [
+        { id:"club1", name:"⚡ Coding Club", password:"code123", repName:"Riya Sharma", contact:"9876543210", description:"Hackathons & coding workshops" },
+        { id:"club2", name:"🎭 Drama Society", password:"drama456", repName:"Amit Verma", contact:"9876501234", description:"Theatre & stage events" }
+      ];
+      const p = localStorage.getItem("campus_posts_final13");
+      if (p) postsData = JSON.parse(p);
+      else postsData = [
+        { id:"p1", clubId:"club1", title:"CodeFusion Hackathon", description:"48hr coding challenge, prizes ₹50k", regLink:"https://forms.gle/hackathon", mediaType:"image", mediaUrl:"https://picsum.photos/id/1/600/500", category:"event", createdAt:Date.now()-86400000, likes:["Alex"], comments:[] },
+        { id:"p2", clubId:"club2", title:"Street Play Auditions", description:"Join us for social awareness play", regLink:"https://forms.gle/audition", mediaType:"image", mediaUrl:"https://picsum.photos/id/20/600/500", category:"club", createdAt:Date.now()-172800000, likes:["Riya"], comments:[] }
+           ];
+      const n = localStorage.getItem("campus_news_final13");
+      if (n) dailyNews = JSON.parse(n);
+      else dailyNews = [{ id:"n1", text:"🎉 Fresher's Party on 15th April", date:Date.now() }, { id:"n2", text:"🏆 Tech Fest registrations open till 20th", date:Date.now() }];
+      saveAll();
+    }}
+    function saveAll() { localStorage.setItem("campus_clubs_final13", JSON.stringify(clubsData)); localStorage.setItem("campus_posts_final13", JSON.stringify(postsData)); localStorage.setItem("campus_news_final13", JSON.stringify(dailyNews)); }
+
+    let currentUser = { role: null, clubId: null, studentName: null };
+    let currentClubIdForOwner = null, currentCommentPostId = null;
+    function escapeHtml(s) { if (!s) return ''; return s.replace(/[&<>]/g, m => ({'&':'&amp','<':'&lt','>':'&gt'}[m]));}
+
+    window.showClubProfile = function(clubId) {
+      const club = clubsData.find(c => c.id === clubId);
+      if (!club) return;
+      const clubPosts = postsData.filter(p => p.clubId === clubId).sort((a,b)=>b.createdAt - a.createdAt);
+      const postsHtml = clubPosts.map(post => `
+        <div class="post-card" style="margin-bottom:0.8rem;">
+          <div class="post-header"><div class="post-avatar">${club.name.charAt(0)}</div><div><strong>${escapeHtml(post.title)}</strong><br><span style="font-size:0.7rem;">${new Date(post.createdAt).toLocaleDateString()}</span></div></div>
+          ${post.mediaType === 'video' ? <div class="post-media"><video controls src="${post.mediaUrl}" style="width:100%; max-height:300px;"></video></div> : <div class="post-media"><img src="${post.mediaUrl}" style="width:100%;"></div>}
+          <div class="post-caption">${escapeHtml(post.description)}</div>
+          ${post.regLink && post.regLink !== "#" ? <div style="padding:0 1rem 1rem;"><a href="${post.regLink}" target="_blank" class="btn-register" style="display:inline-block; padding:0.3rem 1rem;">Register Now →</a></div> : ''}
+        </div>
+      `).join('');
+      document.getElementById("clubProfileContent").innerHTML = `
+        <div class="club-profile-header"><div class="club-profile-avatar">${club.name.charAt(0)}</div><h2>${escapeHtml(club.name)}</h2><p><strong>Rep:</strong> ${escapeHtml(club.repName)}</p><p><strong>Contact:</strong> ${escapeHtml(club.contact)}</p><p>${escapeHtml(club.description)}</p><hr><h3>All Posts (${clubPosts.length})</h3></div>${postsHtml || '<p>No posts yet.</p>'}`;
+      document.getElementById("clubProfileModal").classList.remove("hidden");
+    };
+
+    function renderFeed(containerId, filter = "all", search = "") {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      let filtered = [...postsData];
+      if (filter !== "all") filtered = filtered.filter(p => p.category === filter);
+      if (search) filtered = filtered.filter(p => p.title.toLowerCase().includes(search.toLowerCase()));
+      filtered.sort((a,b)=>b.createdAt - a.createdAt);
+      if (filtered.length === 0) { container.innerHTML = "<div class='glass-card' style='padding:2rem; text-align:center'>✨ No posts yet</div>"; return; }
+      container.innerHTML = filtered.map(post => {
+        const club = clubsData.find(c => c.id === post.clubId);
+        const clubName = club ? club.name : "Unknown";
+        const mediaHtml = post.mediaType === 'video' ? <div class="post-media"><video controls src="${post.mediaUrl}" style="width:100%; max-height:450px;"></video></div> : <div class="post-media"><img src="${post.mediaUrl}" style="width:100%; max-height:450px;" onerror="this.src='https://picsum.photos/600/500'"></div>;
+        const isLiked = currentUser.role === "student" && post.likes.includes(currentUser.studentName);
+        const likeCount = post.likes.length;
+        const commentCount = post.comments ? post.comments.length : 0;
+        const registerBtn = (post.regLink && post.regLink !== "#") ? <div style="padding:0 1rem 1rem;"><a href="${post.regLink}" target="_blank" class="btn-register" style="display:inline-block; padding:0.3rem 1rem; text-decoration:none;">📝 Register Now →</a></div> : '';
+        return `
+          <div class="post-card">
+            <div class="post-header" data-club-id="${post.clubId}">
+              <div class="post-avatar">${clubName.charAt(0)}</div>
+              <div><strong style="cursor:pointer;" class="club-name-link" data-club-id="${post.clubId}">${escapeHtml(clubName)}</strong><br><span style="font-size:0.7rem;">${new Date(post.createdAt).toLocaleDateString()}</span></div>
+            </div>
+            ${mediaHtml}
+            <div class="post-actions">
+              <button class="action-btn like-btn" data-id="${post.id}"><i class="fas ${isLiked ? 'fa-heart liked' : 'fa-heart'}"></i> <span>${likeCount}</span></button>
+              <button class="action-btn comment-btn" data-id="${post.id}"><i class="far fa-comment"></i> <span>${commentCount}</span></button>
+              <button class="action-btn save-btn" data-id="${post.id}"><i class="far fa-bookmark"></i></button>
+            </div>
+            <div class="post-caption"><strong>${escapeHtml(clubName)}</strong> ${escapeHtml(post.description)}</div>
+            ${registerBtn}
+          </div>
+        `;
+         }).join('');
+      document.querySelectorAll('.like-btn').forEach(btn => btn.addEventListener('click', (e) => { e.stopPropagation(); handleLike(btn.dataset.id); }));
+      document.querySelectorAll('.comment-btn').forEach(btn => btn.addEventListener('click', (e) => { e.stopPropagation(); openCommentModal(btn.dataset.id); }));
+      document.querySelectorAll('.save-btn').forEach(btn => btn.addEventListener('click', (e) => { e.stopPropagation(); handleSave(btn.dataset.id); }));
+      document.querySelectorAll('.club-name-link, .post-header[data-club-id]').forEach(el => {
+        el.addEventListener('click', (e) => {
+          const id = el.closest('[data-club-id]')?.dataset.clubId || el.dataset.clubId;
+          if (id) window.showClubProfile(id);
+        });
+      });
+    }
+
+    function handleLike(id) {
+      if (currentUser.role !== "student") return alert("Login as student to like");
+      const post = postsData.find(p => p.id === id);
+      if (post) {
+        const idx = post.likes.indexOf(currentUser.studentName);
+        if (idx === -1) post.likes.push(currentUser.studentName);
+        else post.likes.splice(idx, 1);
+        saveAll();
+        const activeTab = document.querySelector('.nav-tab.active')?.dataset.tab;
+        if (activeTab === 'home') renderFeed("studentFeedArea", getHomeFilter(), "");
+        else if (activeTab === 'search') renderFeed("searchFeedArea", getSearchFilter(), document.getElementById("searchInput").value);
+        updateProfile();
+      }
+    }
+    function handleSave(id) {
+      if (currentUser.role !== "student") return alert("Login as student to save");
+      let saved = JSON.parse(localStorage.getItem(saved_${currentUser.studentName}) || "[]");
+      if (!saved.includes(id)) { saved.push(id); localStorage.setItem(saved_${currentUser.studentName}, JSON.stringify(saved)); alert("Post saved!"); } else alert("Already saved");
+      updateProfile();
+    }
+    function openCommentModal(postId) {
+      currentCommentPostId = postId;
+      const post = postsData.find(p => p.id === postId);
+      if (post) {
+        const commentList = post.comments || [];
+        document.getElementById("commentList").innerHTML = commentList.map(c => <div><strong>${escapeHtml(c.studentName)}</strong>: ${escapeHtml(c.text)}</div>).join('') || "<p>✨ No comments yet. Be the first!</p>";
+        document.getElementById("commentModal").classList.remove("hidden");
+        document.getElementById("newComment").value = "";
+      }
+    }
+    function getHomeFilter() { return document.querySelector('#homeFilterChips .filter-chip.active')?.dataset.filter || 'all'; }
+    function getSearchFilter() { return document.querySelector('#searchFilterChips .filter-chip.active')?.dataset.filter || 'all'; }
+    function updateNewsTicker() { document.getElementById("newsTicker").innerHTML = <i class="fas fa-newspaper"></i> ${dailyNews.map(n => n.text).join(' | ')}; }
+    function updateProfile() {
+      if (currentUser.role === "student") {
+        document.getElementById("profileName").innerText = currentUser.studentName;
+        mentById("savedCount").innerText = saved.length;
+        const savedPosts = postsData.filter(p => saved.includes(p.id));
+        document.getElementById("savedPostsGrid").innerHTML = savedPosts.map(p => <div class="glass-card" style="aspect-ratio:1; overflow:hidden; cursor:pointer;" onclick="window.showClubProfile('${p.clubId}')"><img src="${p.mediaUrl}" style="width:100%; height:100%; object-fit:cover;"></div>).join('') || "<div style='grid-column:1/-1; text-align:center;'>No saved posts</div>";
+      }
+    }
+    function renderReels() { document.getElementById("reelsGrid").innerHTML = postsData.slice(0,9).map(() => <div class="glass-card" style="aspect-ratio:1; display:flex; align-items:center; justify-content:center;"><i class="fas fa-play"></i></div>).join(''); }
+    function renderFilterChips(containerId, callback) {
+      const cont = document.getElementById(containerId);
+      if (!cont) return;
+      const cats = [{filter:"all", label:"All"},{filter:"club", label:"Clubs"},{filter:"event", label:"Events"},{filter:"branch", label:"Branch"},{filter:"news", label:"News"}];
+      cont.innerHTML = cats.map(c => <div class="filter-chip ${c.filter==='all'?'active':''}" data-filter="${c.filter}">${c.label}</div>).join('');
+      cont.querySelectorAll('.filter-chip').forEach(chip => chip.addEventListener('click', () => {
+        cont.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        if (callback) callback();
+      }));
+    }
+
+    // Admin functions
+    function renderAdminNews() {
+      const cont = document.getElementById("newsListAdmin");
+      if (!cont) return;
+      cont.innerHTML = dailyNews.map(n => <div style="display:flex; justify-content:space-between; padding:0.6rem;"><span>📢 ${escapeHtml(n.text)}</span><div><button class="editNews" data-id="${n.id}" style="background:none;"><i class="fas fa-edit"></i></button><button class="deleteNews" data-id="${n.id}" style="background:none; color:#ff2e63;"><i class="fas fa-trash"></i></button></div></div>).join('');
+      document.querySelectorAll('.deleteNews').forEach(btn => btn.addEventListener('click', () => { dailyNews = dailyNews.filter(n => n.id !== btn.dataset.id); saveAll(); renderAdminNews(); updateNewsTicker(); }));
+      document.querySelectorAll('.editNews').forEach(btn => btn.addEventListener('click', () => openNewsModal(btn.dataset.id)));
+    }
+    let editNewsId = null;
+    function openNewsModal(id=null) {
+      editNewsId = id;
+      document.getElementById("newsModalTitle").innerText = id ? "Edit News" : "Add News";
+      document.getElementById("newsText").value = id ? dailyNews.find(n=>n.id===id)?.text : "";
+      document.getElementById("newsModal").classList.remove("hidden");
+    }
+    function saveNewsFromModal() {
+      const txt = document.getElementById("newsText").value.trim();
+       if (!txt) return alert("Enter news");
+      if (editNewsId) { const idx = dailyNews.findIndex(n=>n.id===editNewsId); if(idx!==-1) dailyNews[idx].text = txt; }
+      else dailyNews.push({ id:"news_"+Date.now(), text:txt, date:Date.now() });
+      saveAll(); renderAdminNews(); updateNewsTicker(); document.getElementById("newsModal").classList.add("hidden");
+    }
+    function renderAdminClubs() {
+      const cont = document.getElementById("clubListAdmin");
+      if (!cont) return;
+      cont.innerHTML = clubsData.map(c => <div class="glass-card" style="display:flex; justify-content:space-between; padding:0.8rem;"><div><strong>${escapeHtml(c.name)}</strong><br><small>${escapeHtml(c.repName)}</small></div><div><button class="editClub" data-id="${c.id}" style="background:none;"><i class="fas fa-edit"></i></button><button class="deleteClub" data-id="${c.id}" style="background:none; color:#ff2e63;"><i class="fas fa-trash"></i></button></div></div>).join('');
+      document.querySelectorAll('.editClub').forEach(btn => btn.addEventListener('click', () => openClubModal(btn.dataset.id)));
+      document.querySelectorAll('.deleteClub').forEach(btn => btn.addEventListener('click', () => { if(confirm("Delete club?")) deleteClubById(btn.dataset.id); }));
+    }
+    function deleteClubById(id) { clubsData = clubsData.filter(c => c.id !== id); postsData = postsData.filter(p => p.clubId !== id); saveAll(); renderAdminClubs(); updateClubSelect(); }
+    let editClubId = null;
+     function openClubModal(id=null) {
+      editClubId = id;
+      document.getElementById("modalTitle").innerText = id ? "Edit Club" : "Add Club";
+      if(id) { const c = clubsData.find(c=>c.id===id); if(c) { document.getElementById("clubName").value=c.name; document.getElementById("clubPassword").value=c.password; document.getElementById("memberName").value=c.repName; document.getElementById("contactNum").value=c.contact; document.getElementById("clubDesc").value=c.description; } }
+      else { document.getElementById("clubName").value=""; document.getElementById("clubPassword").value=""; document.getElementById("memberName").value=""; document.getElementById("contactNum").value=""; document.getElementById("clubDesc").value=""; }
+      document.getElementById("clubModal").classList.remove("hidden");
+    }
+    function saveClubFromModal() {
+      const name=document.getElementById("clubName").value.trim(), pwd=document.getElementById("clubPassword").value.trim(), rep=document.getElementById("memberName").value.trim(), contact=document.getElementById("contactNum").value.trim(), desc=document.getElementById("clubDesc").value.trim();
+      if(!name||!pwd||!rep) return alert("All required");
+      if(editClubId) { const idx=clubsData.findIndex(c=>c.id===editClubId); if(idx!==-1) clubsData[idx]={...clubsData[idx], name, password:pwd, repName:rep, contact, description:desc}; }
+      else clubsData.push({ id:"club_"+Date.now(), name, password:pwd, repName:rep, contact, description:desc });
+      saveAll(); renderAdminClubs(); updateClubSelect(); document.getElementById("clubModal").classList.add("hidden");
+    }
+    function updateClubSelect() { const sel = document.getElementById("clubSelect"); if(sel) sel.innerHTML = '<option value="">-- Select Club --</option>' + clubsData.map(c=><option value="${c.id}">${escapeHtml(c.name)}</option>).join(''); }
+
+    // Club owner
+    function loadOwnPosts() {
+      const own = postsData.filter(p => p.clubId === currentClubIdForOwner);
+      document.getElementById("ownPostsList").innerHTML = own.map(post => <div class="glass-card" style="padding:1rem; margin-bottom:0.8rem;"><div><strong>${escapeHtml(post.title)}</strong> (${post.likes.length} likes)</div><button class="deleteOwnPost" data-id="${post.id}" class="btn-danger">Delete</button></div>).join('');
+      document.querySelectorAll('.deleteOwnPost').forEach(btn => btn.addEventListener('click', () => { if(confirm("Delete post?")) { postsData = postsData.filter(p=>p.id!==btn.dataset.id); saveAll(); loadOwnPosts(); if(currentUser.role==='club') renderFeed("clubFeedArea","all",""); } }));
+    }
+    function publishNewPost() {
+      const title = document.getElementById("postTitle").value.trim(), desc = document.getElementById("postDesc").value.trim(), category = document.getElementById("postCategory").value, regLink = document.getElementById("regLink").value.trim();
+       let mediaUrl = document.getElementById("mediaUrl").value.trim();
+      const file = document.getElementById("mediaUpload").files[0];
+      if(file) {
+        const reader = new FileReader();
+        reader.onload = e => finalize(e.target.result, file.type.startsWith('video') ? 'video' : 'image');
+        reader.readAsDataURL(file);
+      } else if(mediaUrl) finalize(mediaUrl, mediaUrl.match(/\.(mp4|webm|mov)/i) ? 'video' : 'image');
+      else finalize("https://picsum.photos/600/500", "image");
+      function finalize(url, type) {
+        if(!title || !desc) return alert("Title & description required");
+        const newPost = { id:"post_"+Date.now(), clubId:currentClubIdForOwner, title, description:desc, regLink:regLink||"", mediaType:type, mediaUrl:url, category, createdAt:Date.now(), likes:[], comments:[] };
+        postsData.unshift(newPost); saveAll();
+        document.getElementById("postTitle").value = ""; document.getElementById("postDesc").value = ""; document.getElementById("mediaUrl").value = ""; document.getElementById("mediaUpload").value = ""; 
+        document.getElementById("mediaPreview").innerHTML = "";
+        loadOwnPosts(); if(currentUser.role==='club') renderFeed("clubFeedArea","all",""); alert("Post published!");
+      }
+    }
+
+    // Event listeners
+    document.getElementById("submitCommentBtn")?.addEventListener("click", () )=> {
+      if (!currentCommentPostId) return;
+      const text = document.getElementById("newComment").value.trim();
+      if (text && currentUser.role === "student") {
+        const post = postsData.find(p => p.id === currentCommentPostId);
+        if (post) {
+          if (!post.comments) post.comments = [];
+          post.comments.push({ studentName: currentUser.studentName, text: text, timestamp: Date.now() });
+          saveAll();
+          document.getElementById("newComment").value = "";
+          const commentList = post.comments || [];
+          document.getElementById("commentList").innerHTML = commentList.map(c => <div><strong>${escapeHtml(c.studentName)}</strong>: ${escapeHtml(c.text)}</div>).join('') || "<p>✨ No comments yet. Be the first!</p>";
+          const activeTab = document.querySelector('.nav-tab.active')?.dataset.tab;
+          if (activeTab === 'home') renderFeed("studentFeedArea", getHomeFilter(), "");
+          else if (activeTab === 'search') renderFeed("searchFeedArea",document.getElementById("mediaPreview").innerHTML = "");
+        loadOwnPosts(); if(currentUser.role==='club') renderFeed("clubFeedArea","all",""); alert("Post published!");
+      }
+    }
+  }
+
+    // Event listeners
+    document.getElementById("submitCommentBtn")?.addEventListener("click", ()) =>{
+      if (!currentCommentPostId) return;
+      const text = document.getElementById("newComment").value.trim();
+      if (text && currentUser.role === "student") {
+        const post = postsData.find(p => p.id === currentCommentPostId);
+        if (post) {
+          if (!post.comments) post.comments = [];
+          post.comments.push({ studentName: currentUser.studentName, text: text, timestamp: Date.now() });
+          saveAll();
+          document.getElementById("newComment").value = "";
+          const commentList = post.comments || [];
+          document.getElementById("commentList").innerHTML = commentList.map(c => <div><strong>${escapeHtml(c.studentName)}</strong>: ${escapeHtml(c.text)}</div>).join('') || "<p>✨ No comments yet. Be the first!</p>";
+          const activeTab = document.querySelector('.nav-tab.active')?.dataset.tab;
+          if (activeTab === 'home') renderFeed("studentFeedArea", getHomeFilter(), "");
+          else if (activeTab === 'search') renderFeed("searchFeedArea",document.getElementById("mediaPreview").innerHTML = "");
+        loadOwnPosts(); if(currentUser.role==='club') renderFeed("clubFeedArea","all",""); alert("Post published!");
+        }
+    }
+  }
+
+    // Event listeners
+    document.getElementById("submitCommentBtn")?.addEventListener("click", () => {
+      if (!currentCommentPostId) return;
+      const text = document.getElementById("newComment").value.trim();
+      if (text && currentUser.role === "student") {
+        const post = postsData.find(p => p.id === currentCommentPostId);
+        if (post) {
+          if (!post.comments) post.comments = [];
+          post.comments.push({ studentName: currentUser.studentName, text: text, timestamp: Date.now() });
+          saveAll();
+          document.getElementById("newComment").value = "";
+          const commentList = post.comments || [];
+          document.getElementById("commentList").innerHTML = commentList.map(c => <div><strong>${escapeHtml(c.studentName)}</strong>: ${escapeHtml(c.text)}</div>).join('') || "<p>✨ No comments yet. Be the first!</p>";
+          const activeTab = document.querySelector('.nav-tab.active')?.dataset.tab;
+          if (activeTab === 'home') renderFeed("studentFeedArea", getHomeFilter(), "");
+          else if (activeTab === 'search') renderFeed("searchFeedArea", document.getElementById("mediaPreview").innerHTML = "");
+        loadOwnPosts(); if(currentUser.role==='club') renderFeed("clubFeedArea","all",""); alert("Post published!");
+      }
+    }
+
+    // Event listeners
+    document.getElementById("submitCommentBtn")?.addEventListener("click", () => {
+      if (!currentCommentPostId) return;
+      const text = document.getElementById("newComment").value.trim();
+      if (text && currentUser.role === "student") {
+        const post = postsData.find(p => p.id === currentCommentPostId);
+        if (post) {
+          if (!post.comments) post.comments = [];
+          post.comments.push({ studentName: currentUser.studentName, text: text, timestamp: Date.now() });
+          saveAll();
+          document.getElementById("newComment").value = "";
+          const commentList = post.comments || [];
+          document.getElementById("commentList").innerHTML = commentList.map(c => <div><strong>${escapeHtml(c.studentName)}</strong>: ${escapeHtml(c.text)}</div>).join('') || "<p>✨ No comments yet. Be the first!</p>";
+          const activeTab = document.querySelector('.nav-tab.active')?.dataset.tab;
+          if (activeTab === 'home') renderFeed("studentFeedArea", getHomeFilter(), "");
+          else if (activeTab === 'search') renderFeed("searchFeedArea",getSearchFilter(), document.getElementById("searchInput").value);
+        }
+      } else if (!text) alert("Write a comment");
+      else alert("Login as student to comment");
+    });
+    document.getElementById("closeCommentBtn")?.addEventListener("click", () => document.getElementById("commentModal").classList.add("hidden"));
+    document.getElementById("mediaUploadArea")?.addEventListener("click", () => document.getElementById("mediaUpload").click());
+    document.getElementById("mediaUpload")?.addEventListener("change", (e) => {
+      const preview = document.getElementById("mediaPreview");
+      preview.innerHTML = "";
+      const file = e.target.files[0]; 
+      if (file) {
+        const url = URL.createObjectURL(file);
+        const isVideo = file.type.startsWith('video');
+        preview.innerHTML = isVideo ? <video controls src="${url}" style="max-width:100%; max-height:150px;"></video> : <img src="${url}" style="max-width:100px; border-radius:8px;">;
+      }
+    });
+    document.getElementById("closeClubProfileBtn")?.addEventListener("click", () => document.getElementById("clubProfileModal").classList.add("hidden"));
+
+    // Login handlers
+    function showLogin() {
+      document.getElementById("loginPage").style.display = "flex";
+      document.getElementById("adminPanel").classList.add("hidden");
+      document.getElementById("clubPanel").classList.add("hidden");
+      document.getElementById("clubOwnerDashboard").classList.add("hidden");
+      document.getElementById("studentPanel").classList.add("hidden");
+    }
+    document.getElementById("adminLoginBtn")?.addEventListener("click", () => {
+      if (document.getElementById("adminUser").value === "Rakesh" && document.getElementById("adminPass").value === "rocky") {
+        currentUser = { role: "admin" };
+        document.getElementById("loginPage").style.display = "none";
+        document.getElementById("adminPanel").classList.remove("hidden");
+        renderAdminClubs(); renderAdminNews();
+      } else alert("Invalid credentials");
+    }); 
+    document.getElementById("clubLoginBtn")?.addEventListener("click", () => {
+      const id = document.getElementById("clubSelect").value, pwd = document.getElementById("clubPass").value;
+      const club = clubsData.find(c => c.id === id);
+      if (club && club.password === pwd) {
+        currentUser = { role: "club", clubId: club.id };
+        currentClubIdForOwner = club.id;
+        document.getElementById("loginPage").style.display = "none";
+        document.getElementById("clubPanel").classList.remove("hidden");
+        document.getElementById("clubNameHeader").innerText = club.name;
+        renderFeed("clubFeedArea", "all", "");
+      } else alert("Invalid club credentials");
+    });
+    document.getElementById("studentLoginBtn")?.addEventListener("click", () => {
+      const name = document.getElementById("studentName").value.trim();
+      if (!name) return alert("Enter your name");
+      currentUser = { role: "student", studentName: name };
+      document.getElementById("loginPage").style.display = "none";
+      document.getElementById("studentPanel").classList.remove("hidden");
+      updateNewsTicker();
+      renderFilterChips("homeFilterChips", () => renderFeed("studentFeedArea", getHomeFilter(), ""));
+      renderFilterChips("searchFilterChips", () => renderFeed("searchFeedArea", getSearchFilter(), document.getElementById("searchInput").value));
+      renderFeed("studentFeedArea", "all", "");
+      renderReels(); updateProfile();
+      document.getElementById("searchInput").addEventListener("input", () => renderFeed("searchFeedArea", getSearchFilter(), document.getElementById("searchInput").value));
+    });
+    document.getElementById("adminLogout")?.addEventListener("click", showLogin);
+    document.getElementById("clubLogoutBtn")?.addEventListener("click", showLogin);
+    document.getElementById("studentLogoutBtn")?.addEventListener("click", showLogin);
+    document.getElementById("clubProfileIcon")?.addEventListener("click", () => {
+      if (currentUser.role === "club") {
+        document.getElementById("clubPanel").classList.add("hidden");
+        document.getElementById("clubOwnerDashboard").classList.remove("hidden");
+        loadOwnPosts();
+      }
+    });
+    document.getElementById("backToFeedFromOwner")?.addEventListener("click", () => {
+      document.getElementById("clubOwnerDashboard").classList.add("hidden");
+      document.getElementById("clubPanel").classList.remove("hidden");
+      renderFeed("clubFeedArea", "all", "");
+    });
+    document.getElementById("publishPostBtn")?.addEventListener("click", publishNewPost);
+    document.getElementById("addClubBtn")?.addEventListener("click", () => openClubModal(null));
+    document.getElementById("saveClubBtn")?.addEventListener("click", saveClubFromModal);
+    document.getElementById("closeModalBtn")?.addEventListener("click", () => document.getElementById("clubModal").classList.add("hidden"));
+    document.getElementById("addNewsBtn")?.addEventListener("click", () => openNewsModal(null));
+    document.getElementById("saveNewsBtn")?.addEventListener("click", saveNewsFromModal);
+    document.getElementById("closeNewsBtn")?.addEventListener("click", () => document.getElementById("newsModal").classList.add("hidden"));
+    document.getElementById("darkModeIcon")?.addEventListener("click", () => document.body.classList.toggle("dark"));
+    document.querySelectorAll('.nav-tab').forEach(tab => tab.addEventListener('click', () => {
+      document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      const tn = tab.dataset.tab;
+      document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+      document.getElementById(${tn}Tab).classList.add('active');
+      if (tn === 'home') renderFeed("studentFeedArea", getHomeFilter(), "");
+      else if (tn === 'search') renderFeed("searchFeedArea", getSearchFilter(), document.getElementById("searchInput").value);
+      else if (tn === 'reels') renderReels();
+      else if (tn === 'profile') updateProfile();
+    }));
+
+    loadData();
+    updateClubSelect();
+    renderAdminClubs();
+    renderAdminNews();
+    showLogin();
+  })();
+</script>
+</body>
+</html>
